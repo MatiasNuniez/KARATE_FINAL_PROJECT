@@ -1,0 +1,7 @@
+{
+  "id": "#number",
+  "name": "#string",
+  "grossSalary": "#number",
+  "activeContract": "#object",
+  "createdAt": "#string"
+}

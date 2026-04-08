@@ -1,0 +1,19 @@
+{
+  "id": "#number",
+  "employeeId": "#number",
+  "employeeName": "#string",
+  "contractType": "#string",
+  "grossSalary": "#number",
+  "deductionPercentage": "#number",
+  "deductionAmount": "#number",
+  "bonusPercentage": "#number",
+  "bonusAmount": "#number",
+  "netSalary": "#number",
+  "confirmed": "#boolean",
+  "createdAt": "#string",
+  "updatedAt": "#string"
+}
+  "salario_neto": "#number",
+  "fecha_generacion": "#string",
+  "periodo": "#string"
+}
