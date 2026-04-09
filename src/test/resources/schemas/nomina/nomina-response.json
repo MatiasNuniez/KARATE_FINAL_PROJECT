@@ -13,7 +13,3 @@
   "createdAt": "#string",
   "updatedAt": "#string"
 }
-  "salario_neto": "#number",
-  "fecha_generacion": "#string",
-  "periodo": "#string"
-}
