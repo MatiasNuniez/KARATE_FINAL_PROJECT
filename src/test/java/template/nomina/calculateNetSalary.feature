@@ -70,7 +70,7 @@ Feature: Cálculo de salario neto — HU-03
     And match response.message == '#string'
 
   @smoke @regression
-  Scenario: [TC-022] Alta de salario exitosa
+  Scenario: [TC-022] GET nómina existente por id retorna HTTP 200
     * def nuevoEmpleado = read('classpath:data/nomina/tc001-empleado-tiempo-completo.json')
     * set nuevoEmpleado.name = uniqueName()
     Given url baseUrlEmpleados
@@ -79,18 +79,24 @@ Feature: Cálculo de salario neto — HU-03
     When method post
     Then status 201
     * def empleadoId = response.id
-    * def salarioPayload = read('classpath:data/nomina/tc022-salario-valid.json')
-    Given path paths.empleados + '/' + empleadoId + '/salaries'
-    And request salarioPayload
+    Given url baseUrlNomina
+    And path paths.payroll + '/calculate/' + empleadoId
+    And retry until responseStatus == 201
     When method post
     Then status 201
-    Given path paths.empleados + '/' + empleadoId
+    * def idNomina = response.id
+    Given path paths.payroll + '/' + idNomina
     When method get
     Then status 200
-    And match response.grossSalary == salarioPayload.grossSalary
+    And match response == schemaNomina
+    And match response.id == '#number'
+    And match response.grossSalary == '#number'
+    And match response.deductionAmount == '#number'
+    And match response.bonusAmount == '#number'
+    And match response.netSalary == '#number'
 
-  @regression @negative
-  Scenario: [TC-023] Alta de salario fallida por valor negativo
+  @smoke @regression
+  Scenario: [TC-023] GET última nómina por empleado retorna HTTP 200
     * def nuevoEmpleado = read('classpath:data/nomina/tc001-empleado-tiempo-completo.json')
     * set nuevoEmpleado.name = uniqueName()
     Given url baseUrlEmpleados
@@ -99,28 +105,22 @@ Feature: Cálculo de salario neto — HU-03
     When method post
     Then status 201
     * def empleadoId = response.id
-    * def salarioPayload = read('classpath:data/nomina/tc023-salario-negativo.json')
-    Given path paths.empleados + '/' + empleadoId + '/salaries'
-    And request salarioPayload
-    When method post
-    Then status 400
-
-  @regression @negative
-  Scenario: [TC-024] Alta de salario fallida por valor en cero
-    * def nuevoEmpleado = read('classpath:data/nomina/tc001-empleado-tiempo-completo.json')
-    * set nuevoEmpleado.name = uniqueName()
-    Given url baseUrlEmpleados
-    And path paths.empleados
-    And request nuevoEmpleado
+    Given url baseUrlNomina
+    And path paths.payroll + '/calculate/' + empleadoId
+    And retry until responseStatus == 201
     When method post
     Then status 201
-    * def empleadoId = response.id
-    * def salarioPayload = read('classpath:data/nomina/tc024-salario-cero.json')
-    Given path paths.empleados + '/' + empleadoId + '/salaries'
-    And request salarioPayload
-    When method post
-    Then status 400
-    And match response.message == '#string'
+    Given path paths.payroll + '/employee/' + empleadoId
+    When method get
+    Then status 200
+    And match response == schemaNomina
+
+  @regression @negative
+  Scenario: [TC-024] GET última nómina por empleado inexistente retorna HTTP 404
+    Given url baseUrlNomina
+    And path paths.payroll + '/employee/99999'
+    When method get
+    Then status 404
 
   @smoke @regression
   Scenario: [TC-025] Resultado de nómina persistido correctamente
